@@ -1,0 +1,182 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>To-Do App</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      background: #f5f5f5;
+      display: flex;
+      justify-content: center;
+      align-items: flex-start;
+      padding: 20px;
+    }
+
+    .container {
+      background: white;
+      padding: 20px;
+      border-radius: 12px;
+      box-shadow: 0 4px 10px rgba(0,0,0,0.1);
+      width: 400px;
+    }
+
+    h2 {
+      text-align: center;
+    }
+
+    input, button, select {
+      padding: 8px;
+      margin: 5px 0;
+      border: 1px solid #ccc;
+      border-radius: 6px;
+    }
+
+    button {
+      cursor: pointer;
+      background: #4caf50;
+      color: white;
+      border: none;
+      transition: background 0.3s;
+    }
+
+    button:hover {
+      background: #45a049;
+    }
+
+    ul {
+      list-style: none;
+      padding: 0;
+    }
+
+    li {
+      background: #f9f9f9;
+      padding: 10px;
+      margin: 8px 0;
+      border-radius: 8px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    li.completed {
+      text-decoration: line-through;
+      color: gray;
+      background: #e0e0e0;
+    }
+
+    .task-actions button {
+      margin-left: 5px;
+      background: #2196f3;
+    }
+
+    .task-actions button.delete {
+      background: #f44336;
+    }
+
+    .task-actions button:hover {
+      opacity: 0.85;
+    }
+
+    small {
+      display: block;
+      font-size: 0.8em;
+      color: #666;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <h2>📋 To-Do App</h2>
+    <input type="text" id="taskInput" placeholder="Enter task...">
+    <input type="datetime-local" id="taskDateTime">
+    <button onclick="addTask()">Add Task</button>
+
+    <h3>Task List</h3>
+    <ul id="taskList"></ul>
+  </div>
+
+  <script>
+    let tasks = [];
+
+    function addTask() {
+      const taskInput = document.getElementById("taskInput");
+      const taskDateTime = document.getElementById("taskDateTime");
+
+      const taskText = taskInput.value.trim();
+      const taskTime = taskDateTime.value;
+
+      if (taskText === "") return alert("Please enter a task");
+
+      const task = {
+        id: Date.now(),
+        text: taskText,
+        datetime: taskTime,
+        completed: false
+      };
+
+      tasks.push(task);
+      renderTasks();
+
+      taskInput.value = "";
+      taskDateTime.value = "";
+    }
+
+    function renderTasks() {
+      const taskList = document.getElementById("taskList");
+      taskList.innerHTML = "";
+
+      tasks.forEach(task => {
+        const li = document.createElement("li");
+        li.className = task.completed ? "completed" : "";
+
+        const taskInfo = document.createElement("div");
+        taskInfo.innerHTML = `<span>${task.text}</span> ${task.datetime ? `<small>⏰ ${task.datetime}</small>` : ""}`;
+
+        const actions = document.createElement("div");
+        actions.className = "task-actions";
+
+        const completeBtn = document.createElement("button");
+        completeBtn.textContent = task.completed ? "Undo" : "Complete";
+        completeBtn.onclick = () => toggleComplete(task.id);
+
+        const editBtn = document.createElement("button");
+        editBtn.textContent = "Edit";
+        editBtn.onclick = () => editTask(task.id);
+
+        const deleteBtn = document.createElement("button");
+        deleteBtn.textContent = "Delete";
+        deleteBtn.className = "delete";
+        deleteBtn.onclick = () => deleteTask(task.id);
+
+        actions.appendChild(completeBtn);
+        actions.appendChild(editBtn);
+        actions.appendChild(deleteBtn);
+
+        li.appendChild(taskInfo);
+        li.appendChild(actions);
+
+        taskList.appendChild(li);
+      });
+    }
+
+    function toggleComplete(id) {
+      tasks = tasks.map(task => task.id === id ? {...task, completed: !task.completed} : task);
+      renderTasks();
+    }
+
+    function editTask(id) {
+      const newText = prompt("Edit your task:");
+      if (newText === null || newText.trim() === "") return;
+      
+      tasks = tasks.map(task => task.id === id ? {...task, text: newText.trim()} : task);
+      renderTasks();
+    }
+
+    function deleteTask(id) {
+      tasks = tasks.filter(task => task.id !== id);
+      renderTasks();
+    }
+  </script>
+</body>
+</html>
